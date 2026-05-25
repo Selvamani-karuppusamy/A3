@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A3 Problem Solving Template</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --line: #d7deea;
+      --ink: #111827;
+      --accent: #2563eb;
+      --accent-soft: #e0ecff;
+    }
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .wrap {
+      max-width: 1400px;
+      margin: 16px auto 40px;
+      padding: 0 12px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .meta input {
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      font: inherit;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin: 8px 0 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #e5ecff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .sheet {
+      display: none;
+      background: var(--card);
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      padding: 18px 18px 24px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .sheet.active {
+      display: block;
+    }
+
+    .grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .grid.two {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+    }
+
+    @media (max-width: 900px) {
+      .grid.two {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .box {
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      background: #f9fbff;
+      padding: 10px 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #334155;
+    }
+
+    .hint-label {
+      font-size: 11px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    textarea,
+    input[type="text"] {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      font: inherit;
+      background: #ffffff;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .ghost-btn {
+      background: #e2e8f0;
+      color: #111827;
+    }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    /* Fishbone layout */
+
+    .fishbone-container {
+      margin-top: 6px;
+      border-radius: 16px;
+      padding: 10px;
+      background: #f3f6ff;
+      border: 1px solid var(--line);
+      overflow: auto;
+    }
+
+    .fishbone-canvas {
+      position: relative;
+      min-width: 1100px;
+      height: 720px;
+      background: linear-gradient(to bottom, #ffffff, #f9fbff);
+      border-radius: 14px;
+      border: 1px solid var(--line);
+    }
+
+    .fish-spine {
+      position: absolute;
+      left: 130px;
+      right: 260px;
+      top: 360px;
+      height: 4px;
+      background: #64748b;
+    }
+
+    .fish-head {
+      position: absolute;
+      right: 26px;
+      top: 288px;
+      width: 220px;
+      height: 140px;
+      border-radius: 50% 45% 45% 50%;
+      border: 4px solid #475569;
+      background: #e0f2fe;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 10px 14px;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+    }
+
+    .fish-head label {
+      margin-bottom: 2px;
+    }
+
+    .fish-head textarea {
+      min-height: 70px;
+    }
+
+    .fish-branch {
+      position: absolute;
+      width: 260px;
+      border-top: 4px solid #94a3b8;
+    }
+
+    .fish-branch.top {
+      transform-origin: left center;
+      transform: rotate(-25deg);
+    }
+
+    .fish-branch.bottom {
+      transform-origin: left center;
+      transform: rotate(25deg);
+    }
+
+    .subbox {
+      position: absolute;
+      width: 240px;
+      background: #ffffff;
+      border-radius: 13px;
+      border: 1px solid #e2e8f0;
+      padding: 8px 10px;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    .subbox input[type="text"] {
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    .subbox textarea {
+      min-height: 80px;
+      font-size: 12px;
+    }
+
+    .subbox .small-hint {
+      font-size: 11px;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 14px 0 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #475569;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+      .tabs,
+      .toolbar {
+        display: none !important;
+      }
+      .sheet {
+        display: block !important;
+        box-shadow: none;
+        border-radius: 0;
+        border: 0;
+      }
+      .wrap {
+        max-width: none;
+        margin: 0;
+        padding: 0 8mm;
+      }
+      .header {
+        margin-top: 6mm;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <h1>A3 Problem Solving Template</h1>
+    <div class="meta">
+      <input type="text" placeholder="Project / Product" />
+      <input type="text" placeholder="Owner" />
+      <input type="text" placeholder="Date" />
+      <input type="text" placeholder="A3 ID / Ref" />
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showSheet(1)">Sheet 1 · Problem Definition</div>
+    <div class="tab" onclick="showSheet(2)">Sheet 2 · Fishbone / 5 Why</div>
+  </div>
+
+  <!-- SHEET 1: PROBLEM DEFINITION -->
+  <div id="sheet1" class="sheet active">
+    <div class="sheet-title">Sheet 1 · Define and Scope the Problem</div>
+    <div class="grid two">
+      <div class="box">
+        <label for="problem-statement">Problem Statement</label>
+        <div class="hint-label">
+          One clear sentence describing the failure (what, where, when, how much).
+        </div>
+        <textarea id="problem-statement"
+                  placeholder="Example: Rear warning light fails to turn on in 8% of vehicles after 3 months in service."></textarea>
+      </div>
+
+      <div class="box">
+        <label for="current-situation">Current Situation</label>
+        <div class="hint-label">
+          Describe what is happening now. Include data (rates, counts, locations, customers).
+        </div>
+        <textarea id="current-situation"
+                  placeholder="Summarize the current condition, evidence, and impact (scrap, rework, safety risk, customer complaints)."></textarea>
+      </div>
+
+      <div class="box">
+        <label for="ideal-situation">Ideal / Target Situation</label>
+        <div class="hint-label">
+          What would good look like? Quantify the target where possible.
+        </div>
+        <textarea id="ideal-situation"
+                  placeholder="Example: 0 field failures in 12 months, 100% functional checks passed at EOL test."></textarea>
+      </div>
+
+      <div class="box">
+        <label for="recurring">Recurring / Re-occurring?</label>
+        <div class="hint-label">
+          Is this a repeat issue? Frequency, pattern, previous A3, similar designs, or platforms.
+        </div>
+        <textarea id="recurring"
+                  placeholder="Describe any history of this failure or similar issues. Mention dates, models, and prior fixes if known."></textarea>
+      </div>
+
+      <div class="box" style="grid-column: 1 / -1;">
+        <label for="replicate">Replicate the Problem</label>
+        <div class="hint-label">
+          Steps and conditions to reproduce the failure (environment, load, sequence, tools).
+        </div>
+        <textarea id="replicate"
+                  placeholder="Write a step-by-step procedure to reproduce the problem: 1) setup, 2) inputs, 3) actions, 4) expected vs. actual behaviour."></textarea>
+      </div>
+    </div>
+
+    <div class="section-title">Notes / Observations (Optional)</div>
+    <div class="box">
+      <textarea id="notes"
+                placeholder="Add any additional observations, photos references, test IDs, lot numbers, etc."></textarea>
+    </div>
+
+    <div class="toolbar">
+      <button class="primary-btn" onclick="window.print()">Print / Save as PDF</button>
+      <button class="ghost-btn" onclick="clearSheet(1)">Clear Sheet 1</button>
+    </div>
+    <div class="hint">
+      Use Sheet 1 to make sure the team has a common understanding of the problem before moving into root-cause analysis.
+    </div>
+  </div>
+
+  <!-- SHEET 2: FISHBONE / 5 WHY -->
+  <div id="sheet2" class="sheet">
+    <div class="sheet-title">Sheet 2 · Fishbone Diagram and 5 Why Analysis</div>
+
+    <div class="box" style="margin-bottom:10px;">
+      <label for="effect-summary">Problem / Effect Summary</label>
+      <div class="hint-label">
+        Short text to keep the analysis aligned with the same problem statement from Sheet 1.
+      </div>
+      <textarea id="effect-summary"
+                placeholder="Copy the condensed problem statement here to keep the fishbone focused."></textarea>
+    </div>
+
+    <div class="fishbone-container">
+      <div class="fishbone-canvas">
+        <!-- Spine -->
+        <div class="fish-spine"></div>
+
+        <!-- Head -->
+        <div class="fish-head">
+          <label for="fish-head-problem">Problem / Effect (Head)</label>
+          <textarea id="fish-head-problem"
+                    placeholder="Describe the main effect (e.g., Field failure of tail-lamp in 8% of units)."></textarea>
+        </div>
+
+        <!-- Subsystem 1 (top left) -->
+        <div class="fish-branch top" style="left: 140px; top: 160px;"></div>
+        <div class="subbox" style="left: 150px; top: 50px;">
+          <label for="sub1-name">Subsystem 1</label>
+          <input type="text" id="sub1-name" placeholder="Example: Power Supply" />
+          <div class="small-hint">Possible causes / 5 Why notes for this subsystem.</div>
+          <textarea id="sub1-causes"
+                    placeholder="- Cause 1: ...&#10;- Why? ... (1)&#10;- Why? ... (2)&#10;- Why? ... (3+)."></textarea>
+        </div>
+
+        <!-- Subsystem 2 (bottom left) -->
+        <div class="fish-branch bottom" style="left: 140px; top: 560px;"></div>
+        <div class="subbox" style="left: 150px; top: 575px;">
+          <label for="sub2-name">Subsystem 2</label>
+          <input type="text" id="sub2-name" placeholder="Example: Wiring Harness" />
+          <div class="small-hint">Possible causes / 5 Why notes for this subsystem.</div>
+          <textarea id="sub2-causes"
+                    placeholder="- Cause 1: ...&#10;- Why? ...&#10;- Why? ..."></textarea>
+        </div>
+
+        <!-- Subsystem 3 (top mid-left) -->
+        <div class="fish-branch top" style="left: 360px; top: 130px; width: 230px;"></div>
+        <div class="subbox" style="left: 380px; top: 30px;">
+          <label for="sub3-name">Subsystem 3</label>
+          <input type="text" id="sub3-name" placeholder="Example: Sensor / ECU" />
+          <div class="small-hint">Possible causes / 5 Why notes for this subsystem.</div>
+          <textarea id="sub3-causes"
+                    placeholder="- Cause 1: ...&#10;- Why? ...&#10;- Why? ..."></textarea>
+        </div>
+
+        <!-- Subsystem 4 (bottom mid-left) -->
+        <div class="fish-branch bottom" style="left: 360px; top: 580px; width: 230px;"></div>
+        <div class="subbox" style="left: 380px; top: 590px;">
+          <label for="sub4-name">Subsystem 4</label>
+          <input type="text" id="sub4-name" placeholder="Example: Software / Logic" />
+          <div class="small-hint">Possible causes / 5 Why notes for this subsystem.</div>
+          <textarea id="sub4-causes"
+                    placeholder="- Cause 1: ...&#10;- Why? ...&#10;- Why? ..."></textarea>
+        </div>
+
+        <!-- Subsystem 5 (top mid-right) -->
+        <div class="fish-branch top" style="left: 620px; top: 170px; width: 230px;"></div>
+        <div class="subbox" style="left: 640px; top: 70px;">
+          <label for="sub5-name">Subsystem 5</label>
+          <input type="text" id="sub5-name" placeholder="Example: Mechanical / Thermal" />
+          <div class="small-hint">Possible causes / 5 Why notes for this subsystem.</div>
+          <textarea id="sub5-causes"
+                    placeholder="- Cause 1: ...&#10;- Why? ...&#10;- Why? ..."></textarea>
+        </div>
+
+        <!-- Subsystem 6 (bottom mid-right) -->
+        <div class="fish-branch bottom" style="left: 620px; top: 540px; width: 230px;"></div>
+        <div class="subbox" style="left: 640px; top: 550px;">
+          <label for="sub6-name">Subsystem 6</label>
+          <input type="text" id="sub6-name" placeholder="Example: Environment / Process" />
+          <div class="small-hint">Possible causes / 5 Why notes for this subsystem.</div>
+          <textarea id="sub6-causes"
+                    placeholder="- Cause 1: ...&#10;- Why? ...&#10;- Why? ..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">Most Likely Root Cause(s)</div>
+    <div class="box">
+      <textarea id="root-causes"
+                placeholder="Summarize the most likely root cause(s) from the fishbone and 5 Why analysis."></textarea>
+    </div>
+
+    <div class="section-title">Immediate Ideas for Countermeasures</div>
+    <div class="box">
+      <textarea id="countermeasures"
+                placeholder="Capture initial ideas for design changes, tests, or process improvements to verify and address the root cause(s)."></textarea>
+    </div>
+
+    <div class="toolbar">
+      <button class="primary-btn" onclick="window.print()">Print / Save as PDF</button>
+      <button class="ghost-btn" onclick="clearSheet(2)">Clear Sheet 2</button>
+    </div>
+    <div class="hint">
+      Use this sheet as a working space in team sessions to explore causes by subsystem and drive down to root cause with 5 Why.
+    </div>
+  </div>
+</div>
+
+<script>
+  function showSheet(n) {
+    document.querySelectorAll(".sheet").forEach(function (s) {
+      s.classList.remove("active");
+    });
+    document.querySelectorAll(".tab").forEach(function (t) {
+      t.classList.remove("active");
+    });
+    document.getElementById("sheet" + n).classList.add("active");
+    document.querySelectorAll(".tab")[n - 1].classList.add("active");
+  }
+
+  function clearSheet(n) {
+    var sheet = document.getElementById("sheet" + n);
+    if (!sheet) return;
+    sheet.querySelectorAll("textarea, input[type='text']").forEach(function (el) {
+      el.value = "";
+    });
+  }
+</script>
+</body>
+</html>
